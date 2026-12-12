@@ -1,0 +1,34 @@
+# ETAT-gitlab-ci.txt — v3 — 05/12/2026
+# EXEMPLE FICTIF : aucune donnee reelle. Remplacer chaque valeur par celles de votre environnement.
+COMPTEURS : 2 runners, 4 conventions, 4 variables, 2 erreurs, 1 clarifications
+
+## 1. Contexte (version GitLab ; runners : OS, shell, tags)
+- Version GitLab : 17.8 (auto-geree, fictive)
+- Runner 1 : Windows Server 2022, executeur shell, PowerShell 7 ; tags : windows, shell, build-dotnet
+- Runner 2 : Ubuntu 24.04 LTS, executeur shell, bash ; tags : linux, shell, deploy
+
+## 2. Conventions (stages, branches, noms de variables)
+- Stages : lint, build, test, security, deploy
+- Branches : main (protegee, production) ; develop (protegee, recette) ; feature/<sujet> (non protegees)
+- Variables : prefixe APP_ pour l'application, DEPLOY_ pour le deploiement, majuscules et underscores
+- Deploiement production : job manuel (when: manual) sur main uniquement, resource_group: production
+
+## 3. Variables (nom et reglages, jamais la valeur)
+| Nom                    | Type     | Visibility        | Protected | Scope       | Expand |
+|------------------------|----------|-------------------|-----------|-------------|--------|
+| APP_BUILD_CONFIG       | Variable | Visible           | Non       | *           | Oui    |
+| DEPLOY_SERVER          | Variable | Masked            | Oui       | production  | Non    |
+| DEPLOY_ACCOUNT_TOKEN   | Variable | Masked and hidden | Oui       | production  | Non    |
+| DEPLOY_TLS_CERT        | File     | Visible (multiligne, non masquable) | Oui | production | Non |
+
+## 4. Erreurs resolues (symptome, cause, correctif)
+- E1 : job deploy en echec sur feature/<sujet>, DEPLOY_SERVER vide. Cause : variable Protected absente d'une branche non protegee. Correctif : rules limitees a main.
+- E2 : job build Windows en echec, "commande introuvable" sur une syntaxe bash. Cause : script ecrit pour bash sur un runner PowerShell. Correctif : script reecrit en PowerShell.
+
+## 5. Clarifications ouvertes
+- Q1 : procedure de declaration d'incident en cas de secret expose [A CLARIFIER]
+
+## 9. Journal
+- 14/11/2026 v1 : creation, 2 runners, 3 conventions
+- 28/11/2026 v2 : ajout DEPLOY_TLS_CERT (type File), E1
+- 05/12/2026 v3 : convention de deploiement manuel, E2, Q1
